@@ -43,12 +43,12 @@
 
 #### Авторизация JWT
 
-- POST [/users/access-tokens](###post-usersaccess-tokens) - получить `access-token`
-- POST [/users/refresh-tokens](###post-usersrefresh-tokens) - получить `refresh-token`
+- POST [/users/access-tokens](#post-usersaccess-tokens) - получить `access-token`
+- POST [/users/refresh-tokens](#post-usersrefresh-tokens) - получить `refresh-token`
 
 #### Работа с пользователями
 
-- GET [/users/](###get-users) - получить список пользователей
+- GET [/users/](#get-users) - получить список пользователей
 
 ## Детальная информация о методах
 
