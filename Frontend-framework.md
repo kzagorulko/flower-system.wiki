@@ -107,3 +107,65 @@ const UserShow = (props) => {
   );
 };
 ```
+
+## Permissions
+Используем систему доступа, разработанную Константином. Получение разрешений с сервера реализовано в методе `authProvider.getPermissions(params)`.
+
+Исходный код:
+```javascript
+  getPermissions: (params) => {
+    let url = '';
+    if (Object.keys(params).length === 0) {
+      url = '/apps';
+    } else {
+      url = `${params}/actions`;
+    }
+    return request('GET', url, {})
+      .then((response) => {
+        const permissions = response.data;
+        return permissions;
+      })
+      .catch(() => Promise.reject(new HttpError('Ошибка доступа')));
+  },
+```
+Существует два способа для работы с разрешениями на фронте.
+
+#### 1) Аргумент функции, которая является единственным ребенком компонента Admin
+В таком случае вызывается `authProvider.getPermissions()` без параметров. Тогда, обратившись к возвращаемому объекту `permissions` можно определить наличие тех или иных ресурсов, а также страниц с действиями для этих ресурсов.
+
+Пример:
+```javascript
+  <Admin title="Flower System" dataProvider={dataProvider} authProvider={authProvider}>
+    {(permissions) => [
+      permissions.users
+        ? (
+          <Resource
+            name="users"
+            list={UserList}
+            show={UserShow}
+            create={permissions.users.includes('create') ? UserCreate : null}
+            edit={permissions.users.includes('update') ? UserEdit : null}
+          />
+        ) : null,
+    ]}
+  </Admin>
+```
+
+#### 2) С помощью хука `usePermissions(route)`
+В таком случае вызывается `authProvider.getPermissions(route)` с указанным параметром (например, '/users'). Для того, чтобы рендерилось без ошибок, следует использовать возвращаемое значение `loaded` хука, которое сообщает о том, выполнился ли запрос к `authProvider`.
+
+Пример:
+```javascript
+const UserListActions = () => {
+  const {
+    basePath,
+  } = useListContext();
+  const { loaded, permissions } = usePermissions('/users');
+
+  return loaded ? (
+    <TopToolbar>
+      {permissions.actions.includes('create') ? <CreateButton basePath={basePath} /> : null}
+    </TopToolbar>
+  ) : <TopToolbar />;
+};
+```
