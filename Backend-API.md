@@ -129,35 +129,100 @@
     "items": [
         {
             "id": "<id>",
-            "username": "<usernnrame>",
+            "username": "<username>",
         }
     ],
     "total": "<list size>",
 }
 ```
 ### GET /providers/
-| Название   | Тип    | Требуется | Описание           |
-| ---------- | ------ | --------- | ------------------ |
-| identifier | string | да        | email или username |
-| password   | string | да        | пароль юзера       |
-### GET /providers/{provider_id}
-| Название   | Тип    | Требуется | Описание           |
-| ---------- | ------ | --------- | ------------------ |
-| identifier | string | да        | email или username |
-| password   | string | да        | пароль юзера       |
-### GET /providers/actions
-| Название   | Тип    | Требуется | Описание           |
-| ---------- | ------ | --------- | ------------------ |
-| identifier | string | да        | email или username |
-| password   | string | да        | пароль юзера       |
-### POST /providers/
-| Название   | Тип    | Требуется | Описание           |
-| ---------- | ------ | --------- | ------------------ |
-| identifier | string | да        | email или username |
-| password   | string | да        | пароль юзера       |
-### PATCH /providers/{provider_id:int}
+`TOKEN REQUIRED`
 
-| Название   | Тип    | Требуется | Описание           |
-| ---------- | ------ | --------- | ------------------ |
-| identifier | string | да        | email или username |
-| password   | string | да        | пароль юзера       |
+Возвращает список всех поставщиков с заданными параметрами сортировки
+
+#### Параметры
+| Название   | Тип    | Требуется | Описание            |
+| ---------- | ------ | --------- | ------------------- |
+| field      | string | нет       | поле для сортировки |
+| order      | string | нет       | ASC или DESC        |
+| page       | int    | нет       | номер страницы      |
+| perPage    | int    | нет       | размер страницы     |
+| search     | string | нет       | имя для поиска      |
+
+#### Ответ
+`JSON/200`
+```json
+{
+   "items":[
+      {
+         "id":"<id>",
+         "name":"<name>",
+         "status":"<status>"
+      },
+   ],
+   "total":"<int>"
+}
+```
+### GET /providers/{provider_id}
+`TOKEN REQUIRED`
+
+Возвращает полные данные о поставщике
+
+#### Ответ
+`JSON/200"
+```json
+{
+   "id":"<id>",
+   "name":"<name>",
+   "status":"<status>",
+   "email":"<email>",
+   "phone":"<phone>",
+   "data":"<data>"
+}
+```
+### GET /providers/actions
+`TOKEN REQUIRED`
+Возвращает список доступных действий с поставщиками для текущего пользователя
+
+#### Ответ
+`JSON/200`
+```json
+{
+   "actions":[
+      "get",
+      "create",
+      "update",
+      "update_status"
+   ]
+}
+```
+### POST /providers/
+`TOKEN REQUIRED`
+
+Метод для создания поставщиков
+
+#### Параметры
+`JSON`
+| Наименование | Тип    | Требуется | Описание                     |
+|--------------|--------|-----------|------------------------------|
+| name         | string | да        | наименование поставщика      |
+| phone        | string | да        | телефон поставщика           |
+| email        | string | да        | почта поставщика             |
+| data         | string | да        | подробный текст о поставщике |
+| address      | string | да        | адрес поставщика             |
+
+#### Ответ
+`JSON/200`
+```json
+{ "id": "<id>" }
+```
+
+### PATCH /providers/{provider_id}
+`TOKEN REQUIRED`
+
+Метод для обновления данных о поставщике и/или его статуса.
+#### Параметры
+`JSON` - те же, что и в методе POST /providers/ + `status`
+
+#### Ответ
+`No content 204`
