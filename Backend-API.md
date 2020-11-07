@@ -48,6 +48,17 @@
 
 - GET [/users/](#get-users) - получить список пользователей
 
+### Providers
+
+#### Работа с поставщиками
+- GET [/providers/](#get-providers) - получить список поставщиков
+- GET [/providers/{provider_id}](#get-providersprovider_id) - получить подробную информацию о поставщике
+- GET [/providers/actions](#get-providersactions) - получить полномочия пользователя для работы с поставщиками
+- POST [/providers/](#post-providers) - создать нового поставщика
+- PATCH [/providers/{provider_id:int}](#patch-providersprovider_id) - обновить данные о поставщике
+
+####
+
 ## Детальная информация о методах
 
 ### POST /users/refresh-tokens
@@ -124,3 +135,29 @@
     "total": "<list size>",
 }
 ```
+### GET /providers/
+| Название   | Тип    | Требуется | Описание           |
+| ---------- | ------ | --------- | ------------------ |
+| identifier | string | да        | email или username |
+| password   | string | да        | пароль юзера       |
+### GET /providers/{provider_id}
+| Название   | Тип    | Требуется | Описание           |
+| ---------- | ------ | --------- | ------------------ |
+| identifier | string | да        | email или username |
+| password   | string | да        | пароль юзера       |
+### GET /providers/actions
+| Название   | Тип    | Требуется | Описание           |
+| ---------- | ------ | --------- | ------------------ |
+| identifier | string | да        | email или username |
+| password   | string | да        | пароль юзера       |
+### POST /providers/
+| Название   | Тип    | Требуется | Описание           |
+| ---------- | ------ | --------- | ------------------ |
+| identifier | string | да        | email или username |
+| password   | string | да        | пароль юзера       |
+### PATCH /providers/{provider_id:int}
+
+| Название   | Тип    | Требуется | Описание           |
+| ---------- | ------ | --------- | ------------------ |
+| identifier | string | да        | email или username |
+| password   | string | да        | пароль юзера       |
