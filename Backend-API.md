@@ -57,6 +57,15 @@
 - POST [/providers/](#post-providers) - создать нового поставщика
 - PATCH [/providers/{provider_id:int}](#patch-providersprovider_id) - обновить данные о поставщике
 
+### Branches
+
+#### Работа с поставщиками
+- GET [/branches/](#get-branches) - получить список филиалов
+- GET [/branch/{branch_id:int}](#get-providersprovider_id) - получить информацию о филиале
+- POST [/branches/](#post-branches) - создать новый филиал
+- PATCH [/branches/{branch_id:int}](#patch-branchesbranch_id) - обновить данные о филиале
+
+
 ####
 
 ## Детальная информация о методах
@@ -226,3 +235,16 @@
 
 #### Ответ
 `No content 204`
+
+### GET /branch/{branch_id}
+`TOKEN REQUIRED`
+
+Возвращает полные данные о филиале
+
+#### Ответ
+`JSON/200"
+```json
+{
+   "id":"<id>",
+   "address":"<address>"
+}
