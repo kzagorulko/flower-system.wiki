@@ -59,9 +59,9 @@
 
 ### Branches
 
-#### Работа с поставщиками
+#### Работа с филиалами
 - GET [/branches/](#get-branches) - получить список филиалов
-- GET [/branch/{branch_id:int}](#get-providersprovider_id) - получить информацию о филиале
+- GET [/branches/{branch_id:int}](#get-branchesbranch_id) - получить информацию о филиале
 - POST [/branches/](#post-branches) - создать новый филиал
 - PATCH [/branches/{branch_id:int}](#patch-branchesbranch_id) - обновить данные о филиале
 
@@ -236,7 +236,37 @@
 #### Ответ
 `No content 204`
 
-### GET /branch/{branch_id}
+### GET /branches/
+`TOKEN REQUIRED`
+
+Возвращает список всех филиалов с заданными параметрами сортировки
+
+#### Параметры
+| Название   | Тип    | Требуется | Описание            |
+| ---------- | ------ | --------- | ------------------- |
+| field      | string | нет       | поле для сортировки |
+| order      | string | нет       | ASC или DESC        |
+| address    | string | нет       | поле для сортировки |
+| page       | int    | нет       | номер страницы      |
+| perPage    | int    | нет       | размер страницы     |
+| search     | string | нет       | имя для поиска      |
+
+#### Ответ
+`JSON/200`
+```json
+
+{
+   "items":[
+      {
+         "id":"<id>",
+         "address":"<address>",
+      },
+   ],
+   "total":"<int>"
+}
+```
+
+### GET /branches/{branch_id}
 `TOKEN REQUIRED`
 
 Возвращает полные данные о филиале
@@ -246,6 +276,41 @@
 ```json
 {
    "id":"<id>",
-   "address":"<address>"
+   "address":"<address>",
+   "users":[
+       {
+          "id":"<id>",
+          "username": "<username>", 
+       }
+   ]
 }
 ```
+
+### POST /branches/
+`TOKEN REQUIRED`
+
+Метод для создания филиалов
+
+#### Параметры
+`JSON`
+| Наименование | Тип    | Требуется | Описание                     |
+|--------------|--------|-----------|------------------------------|
+| address      | string | да        | адрес филиала                |
+
+#### Ответ
+`JSON/200`
+
+```json
+{ "id": "<id>" }
+```
+
+
+### PATCH /branches/{branch_id}
+`TOKEN REQUIRED`
+
+Метод для обновления данных о филиале.
+#### Параметры
+`JSON` - те же, что и в методе POST
+
+#### Ответ
+`No content 204`
