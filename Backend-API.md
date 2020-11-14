@@ -65,6 +65,20 @@
 - POST [/branches/](#post-branches) - создать новый филиал
 - PATCH [/branches/{branch_id:int}](#patch-branchesbranch_id) - обновить данные о филиале
 
+### Products
+
+#### Работа с продуктами
+- POST [/products/](#post-products) - создать новый продукт
+- GET [/products/](#get-products) - получить список продуктов
+- PATCH [/products/{product_id}](#patch-productsproduct_id) - изменить данные о продукте
+- GET [/products/{product_id}](#get-productsproduct_id) - получить подробную информацию о поставщике
+
+### Sales
+
+#### Работа с продуктами
+- POST [/sales/](#post-sales) - добавить отчет о продаже
+- GET [/sales/](#get-sales) - получить список отчетов
+- GET [/sales/{sale_id}](#get-salessale_id) - получить подробную информацию о продаже (вместе с информации о продукте и филиале)
 
 ####
 
@@ -314,3 +328,259 @@
 
 #### Ответ
 `No content 204`
+
+
+
+### POST /products/
+
+`TOKEN REQUIRED`
+
+Создать продукт
+
+#### Параметры
+
+`JSON`
+
+| Название    | Тип             | Требуется | Описание            |
+| ----------- | --------------- | --------- | ------------------- |
+| name        | string          | да        | название            |
+| price       | float           | да        | цена                |
+| description | string          | да        | описание            |
+| image       | string (base64) | да        | картинка            |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+   "id": "new product id"
+}
+```
+
+
+### GET /products/
+
+`TOKEN REQUIRED`
+
+Получить список продуктов
+
+#### Параметры
+
+`JSON`
+
+| Название    | Тип     | Требуется | Описание           |
+| ----------- | ------- | --------- | ------------------ |
+| search      | string  | нет       | -                  |
+| page        | int     | нет       | -                  |
+| perPage     | int     | нет       | -                  |
+| order       | string  | нет       | порядок сортировки |
+| field       | string  | нет       | поле сортировки    |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "items": [{
+        "id": "<id>",
+        "name": "<name>",
+        "price": "<price>",
+        "image_path": "<full image path>",
+        "description": "<description>"
+    }],
+    "total": "<amount of all items>"
+}
+```
+
+
+
+### PATCH /products/{product_id}
+
+`TOKEN REQUIRED`
+
+Изменить продукт
+
+#### Параметры
+
+`JSON`
+
+| Название    | Тип             | Требуется | Описание            |
+| ----------- | --------------- | --------- | ------------------- |
+| name        | string          | нет       | название            |
+| price       | float           | нет       | цена                |
+| description | string          | нет       | описание            |
+| image       | string (base64) | нет       | картинка            |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "product": {
+        "id": "<id>",
+        "name": "<name>",
+        "price": "<price>",
+        "image_path": "<full image path>",
+        "description": "<description>"
+    }
+}
+```
+
+
+### GET /products/{product_id}
+
+`TOKEN REQUIRED`
+
+Получить информацию о продукте
+
+#### Параметры
+
+`EMPTY`
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "id": "<id>",
+    "name": "<name>",
+    "price": "<price>",
+    "image_path": "<full image path>",
+    "description": "<description>"
+}
+```
+
+
+
+### POST /sales/
+
+`TOKEN REQUIRED`
+
+Создать отчет о продаже.
+Создавать привязанный к филиалу отчет о продаже может только пользователь,
+состоящий с этом филиале.
+
+Создается раз в месяц для каждого продукта каждым из филиалов.
+
+#### Параметры
+
+`JSON`
+
+| Название    | Тип   | Требуется | Описание          |
+| ----------- | ----- | --------- | ----------------- |
+| value       | float | да        | количество продаж |
+| product_id  | int   | да        | id продукта       |
+| branch_id   | int   | да        | описание          |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+   "id": "new sale id"
+}
+```
+
+
+### GET /sales/
+
+`TOKEN REQUIRED`
+
+Получить список продуктов
+
+#### Параметры
+
+`JSON`
+
+Параметры `year` и `month` следует отправлять вместе. По-одному параметры не 
+будут учитываться.
+
+| Название    | Тип     | Требуется | Описание           |
+| ----------- | ------- | --------- | ------------------ |
+| product_id  | int     | нет       | id продукта        |
+| branch_id   | int     | нет       | id филиала         |
+| page        | int     | нет       | -                  |
+| perPage     | int     | нет       | -                  |
+| year        | string  | нет       | год в формате YYYY |
+| month       | string  | нет       | месяц в формате mm |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+[
+    {
+        "date": "08.2020",
+        "sales": [
+            {
+                "id": "<sale_id>",
+                "value": "<value>",
+                "product_id": "<product_id>",
+                "branch_id": "<branch_id>",
+            },
+            {"... sale2 info"},
+        ]
+    },
+    {
+        "date": "07.2020",
+        "sales": [
+            {"... sale3 info"},
+            {"... sale4 info"},
+        ]
+    },
+]
+```
+
+
+
+### GET /sales/{sale_id}
+
+`TOKEN REQUIRED`
+
+Получить подробную информацию о продаже.
+
+Ответ включает информацию о продукте и филиале
+
+#### Параметры
+
+`EMPTY`
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "items": {
+        "id": 3,
+        "value": 9.0,
+        "date": "2020.11.13 00:00:00",
+        "product_id": 3,
+        "branch_id": 2,
+        "product": {
+            "id": 3,
+            "name": "Ромашка",
+            "price": 5.0,
+            "image_path": "http://127.0.0.1:8000/media/image",
+            "description": "Одно из наиболее известных лекарственных растений"
+        },
+        "branch": {
+            "id": 2,
+            "address": "г. Москва, ул. Молодогвардейская, д. 61, стр.16"
+        }
+    }
+}
+```
