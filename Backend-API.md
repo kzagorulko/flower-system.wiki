@@ -75,12 +75,28 @@
 
 ### Sales
 
-#### Работа с продуктами
+#### Работа с продажами
 - POST [/sales/](#post-sales) - добавить отчет о продаже
 - GET [/sales/](#get-sales) - получить список отчетов
 - GET [/sales/{sale_id}](#get-salessale_id) - получить подробную информацию о продаже (вместе с информации о продукте и филиале)
 
-####
+### Requests
+
+#### Работа с заявками
+
+- POST [/requests/](#post-requests) - создать заявку
+- GET [/requests/](#get-requests) - получить список заявок
+- GET [/requests/{request_id}](#get-requestsrequest_id) - получить подробную информацию о заявках
+- PATCH [/requests/{request_id}](#patch-requestsrequest_id) - стать исполнителем заявки
+- PATCH [/requests/{request_id}/status](#patch-requestsrequest_idstatus) - изменить статус заявки
+
+
+#### Работа с категориями заявок
+
+- POST [/requests/categories/](#post-requestscategories) - создать категорию заявки
+- GET [/requests/categories/](#get-requestscategories) - получить категории заявок
+- GET [/requests/categories/{category_id}](#get-requestscategoriescategory_id) - получить категорию заявки
+- PATCH [/requests/categories/{category_id}](#patch-requestscategoriescategory_id) - изменить имя категории заявки
 
 ## Детальная информация о методах
 
@@ -582,5 +598,234 @@
             "address": "г. Москва, ул. Молодогвардейская, д. 61, стр.16"
         }
     }
+}
+```
+
+### POST /requests/
+
+`TOKEN REQUIRED`
+
+Создать заявку
+
+#### Параметры
+
+`JSON`
+
+| Название      | Тип             | Требуется | Описание            |
+| ------------- | --------------- | --------- | ------------------- |
+| name          | string          | да        | название            |
+| department_id | int             | да        | id департамента     |
+| description   | string          | да        | описание            |
+| category_id   | int             | да        | id категории        |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+   "id": "new request id"
+}
+```
+
+
+### GET /requests/
+
+`TOKEN REQUIRED`
+
+Получить список заявок
+
+#### Параметры
+
+`JSON`
+
+| Название    | Описание           |
+| ----------- | ------------------ |
+| name        | -                  |
+| page        | -                  |
+| perPage     | -                  |
+| order       | порядок сортировки |
+| field       | поле сортировки    |
+| view        | мод отображения [`INBOX`, `OUTBOX`,  `EXECUTOR`]   |
+| noExecutor  | фильтр по заявкам без исполнителя |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "items": [{
+        "id": "<id>",
+        "name": "<name>",
+        "status": "<Имя статуса (на русском)",
+        "statusCode": "<Код статуса>",
+        "created": "<created>",
+        "hasExecutor": "<есть ли исполнитель>"
+    }],
+    "total": "<amount of all items>"
+}
+```
+
+### PATCH /requests/{request_id}
+
+`TOKEN REQUIRED`
+
+Назначить себя на заявку
+
+#### Параметры
+
+`EMPTY`
+
+#### Ответ
+
+`No content / 204`
+
+
+### GET /requests/{request_id}
+
+`TOKEN REQUIRED`
+
+Получить информацию о заявке
+
+#### Параметры
+
+`EMPTY`
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "id": "<id>",
+    "name": "<name>",
+    "description": "<description>",
+    "status": "<Имя статуса (на русском)",
+    "statusCode": "<Код статуса>",
+    "created": "<created>",
+    "hasExecutor": "<есть ли исполнитель>",
+    "category": "<Категория заявки>",
+    "creator": "<Пользоватль-создатель заявки>",
+    "executor": "<Пользователь-исполнитель>"
+}
+```
+
+### PATCH /requests/{request_id}/status
+
+`TOKEN REQUIRED`
+
+Изменить статус заявки
+
+#### Параметры
+
+| Название    | Описание              |
+| ----------- | --------------------- |
+| status      | ['CANCELLED', 'DONE'] |
+
+#### Ответ
+
+`No content / 204`
+
+### POST /requests/categories/
+
+`TOKEN REQUIRED`
+
+Создать категорию заявки
+
+#### Параметры
+
+`JSON`
+
+| Название      | Тип             | Требуется | Описание            |
+| ------------- | --------------- | --------- | ------------------- |
+| name          | string          | да        | название            |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+   "id": "new request category id"
+}
+```
+
+
+### GET /requests/categories/
+
+`TOKEN REQUIRED`
+
+Получить список категорий заявок
+
+#### Параметры
+
+`JSON`
+
+| Название    | Описание           |
+| ----------- | ------------------ |
+| name        | -                  |
+| page        | -                  |
+| perPage     | -                  |
+| order       | порядок сортировки |
+| field       | поле сортировки    |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "items": [{
+        "id": "<id>",
+        "name": "<name>"
+    }],
+    "total": "<amount of all items>"
+}
+```
+
+
+
+### PATCH /requests/categories/{category_id}
+
+`TOKEN REQUIRED`
+
+ Исправить имя категории
+
+#### Параметры
+
+| Название      | Тип             | Требуется | Описание            |
+| ------------- | --------------- | --------- | ------------------- |
+| name          | string          | да        | название            |
+
+#### Ответ
+
+`No content / 204`
+
+
+### GET /requests/categories/{category_id}
+
+`TOKEN REQUIRED`
+
+Получить информацию о категории заявки
+
+#### Параметры
+
+`EMPTY`
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "id": "<id>",
+    "name": "<name>",
 }
 ```
