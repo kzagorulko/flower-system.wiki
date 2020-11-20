@@ -47,6 +47,7 @@
 #### Работа с пользователями
 
 - GET [/users/](#get-users) - получить список пользователей
+- GET [/users/{user_id}](#get-usersuser_id) - получить подробную информацию о пользователях
 
 ### Providers
 
@@ -174,6 +175,38 @@
     "total": "<list size>",
 }
 ```
+
+### GET /users/{user_id}
+
+`TOKEN REQUIRED`
+
+Метод для получения подробной информации о пользователе
+
+#### Параметры
+
+`empty`
+
+#### Ответ
+
+`JSON \ 200`
+
+```json
+{
+    "id": 1,
+    "displayName": "Администратор",
+    "username": "admin",
+    "email": "admin@flower.ru",
+    "deactivated": false,
+    "branches": [
+        {
+            "id": 1,
+            "address": "г. Москва, ул. Улица, д. -1"
+        }
+    ],
+    "role": "Администрация"
+}
+```
+
 ### GET /providers/
 `TOKEN REQUIRED`
 
@@ -202,6 +235,7 @@
    "total":"<int>"
 }
 ```
+
 ### GET /providers/{provider_id}
 `TOKEN REQUIRED`
 
