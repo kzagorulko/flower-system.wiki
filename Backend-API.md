@@ -81,6 +81,29 @@
 - GET [/sales/](#get-sales) - получить список отчетов
 - GET [/sales/{sale_id}](#get-salessale_id) - получить подробную информацию о продаже (вместе с информации о продукте и филиале)
 
+### Warehouses
+
+#### Работа со складами
+- GET [/warehouses/](#get-warehouses) - получить список складов
+- GET [/warehouses/{warehouse_id}](#get-warehouseswarehouse_id) - получить информацию о складе вместе со списком продукции
+- POST [/warehouses/](#post-warehouses) - создать новый склад
+- PATCH [/warehouses/{warehouse_id}](#patch-warehouseswarehouse_id) - изменить склад
+
+### Purchases
+
+#### Работа с закупками
+- GET [/purchases/](#get-purchases) - получить список закупок
+- GET [/purchases/{purchase_id}](#get-purchasespurchase_id) - получить информацию о закупке
+- POST [/purchases/](#post-purchases) - создать закупку
+- PATCH [/purchases/{purchase_id}/status](#patch-purchasespurchase_idstatus) - изменить статус закупки
+
+### Supplies
+
+#### Работа с поставками в филиалы
+- GET [/supplies/](#get-supplies) - получить список поставок
+- GET [/supplies/{supply_id}](#get-suppliessupply_id) - получить информацию о поставке
+- POST [/supplies/](#post-supplies) - создать поставку
+
 ### Requests
 
 #### Работа с заявками
@@ -863,3 +886,339 @@
     "name": "<name>",
 }
 ```
+
+
+### POST /warehouses/
+
+`TOKEN REQUIRED`
+
+Создать склад
+
+#### Параметры
+
+`JSON`
+
+| Название  | Тип    | Описание           |
+| --------- | ------ |------------------- |
+| address   | string | адрес (уникальный) |
+| max_value | float  | макс. вместимость  |
+
+Вместимость, как и все `value`, измеряется в условных единицах
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "id": "<id>",
+}
+```
+
+### GET /warehouses/
+
+`TOKEN REQUIRED`
+
+Получить список складов
+
+#### Параметры
+
+`form-data`
+
+| Название    | Описание           |
+| ----------- | ------------------ |
+| address     | адрес (уникальный) |
+| max_value   | макс. вместимость  |
+| page        | -                  |
+| perPage     | -                  |
+| order       | порядок сортировки |
+| field       | поле сортировки    |
+
+Вместимость, как и все `value`, измеряется в условных единицах
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "items": [
+        {
+            "id": 1,
+            "address": "г. Москва, ул. Пушкина, д. 30",
+            "max_value": 567.0,
+            "left_amount": 267.0
+        }
+    ],
+    "total": 1
+}
+```
+
+### PATCH /warehouses/{warehouse_id}
+
+`TOKEN REQUIRED`
+
+Изменить данные склада
+
+#### Параметры
+
+`JSON`
+
+| Название  | Тип    | Описание           |
+| --------- | ------ |------------------- |
+| address   | string | адрес (уникальный) |
+| max_value | float  | макс. вместимость  |
+
+#### Ответ
+
+`No content / 204`
+
+
+### GET /warehouses/{warehouse_id}
+
+`TOKEN REQUIRED`
+
+Получить инфо о складе вместе с продуктами
+
+#### Параметры
+
+`EMPTY`
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "id": 1,
+    "address": "г. Москва, ул. Пушкина, д. 30",
+    "max_value": 567.0,
+    "left_amount": 267.0,
+    "products": [
+        {
+            "id": 2,
+            "value": 300.0
+        }
+    ]
+}
+```
+
+### POST /purchases/
+
+`TOKEN REQUIRED`
+
+Создать закупку
+
+#### Параметры
+
+`JSON`
+
+| Название     | Тип    | Описание         |
+| ------------ | ------ |----------------- |
+| product_id   | int    | -                |
+| warehouse_id | int    | -                |
+| value        | float  | величина закупки |
+
+Величина закупки, как и все `value`, измеряется в условных единицах
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "id": "<id>",
+}
+```
+
+### PATCH /purchases/{purchase_id}/status
+
+`TOKEN REQUIRED`
+
+Изменить статус закупки
+
+При изменении статуса закупки на `DONE`,
+продукт автоматически привязывается к складу
+
+#### Параметры
+
+`JSON`
+
+| Название  | Тип    | Описание         |
+| --------- | ------ |----------------- |
+| status    | string | `IN_PROGRESS` / `CANCELLED` / `DONE` |
+
+Статус `NEW` устанавливается при создании
+
+#### Ответ
+
+`No content / 200`
+
+
+### GET /purchases/
+
+`TOKEN REQUIRED`
+
+Получить список закупок
+
+#### Параметры
+
+`form-data`
+
+| Название     | Описание           |
+| ------------ | ------------------ |
+| product_id   | -                  |
+| warehouse_id | -                  |
+| startDate    | нижняя граница     |
+| endDate      | верхняя граница    |
+| page         | -                  |
+| perPage      | -                  |
+| order        | порядок сортировки |
+| field        | поле сортировки    |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+{
+    "items": [
+        {
+            "id": 1,
+            "value": 100.0,
+            "status": "Новая",
+            "product_id": 1,
+            "warehouse_id": 1
+        }
+    ],
+    "total": 1
+}
+```
+
+
+### GET /purchases/{purchase_id}
+
+`TOKEN REQUIRED`
+
+Получить инфо о закупке
+
+#### Параметры
+
+`EMPTY`
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "id": 1,
+    "value": 100.0,
+    "status": "Новая",
+    "product_id": 1,
+    "warehouse_id": 1
+}
+```
+
+
+### POST /supplies/
+
+`TOKEN REQUIRED`
+
+Создать поставку
+
+#### Параметры
+
+`JSON`
+
+| Название     | Тип    | Описание          |
+| ------------ | ------ |------------------ |
+| product_id   | int    | -                 |
+| warehouse_id | int    | -                 |
+| branch_id    | int    | -                 |
+| value        | float  | величина поставки |
+
+Величина поставки, как и все `value`, измеряется в условных единицах
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+
+{
+    "id": "<id>",
+}
+```
+
+### GET /supplies/
+
+`TOKEN REQUIRED`
+
+Получить список поставок
+
+#### Параметры
+
+`form-data`
+
+| Название     | Описание           |
+| ------------ | ------------------ |
+| product_id   | -                  |
+| warehouse_id | -                  |
+| branch_id    | -                  |
+| startDate    | нижняя граница     |
+| endDate      | верхняя граница    |
+| page         | -                  |
+| perPage      | -                  |
+| order        | порядок сортировки |
+| field        | поле сортировки    |
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+{
+    "items": [
+        {
+            "id": 1,
+            "value": 100.0,
+            "product_id": 1,
+            "warehouse_id": 1,
+            "branch_id": 1
+        }
+    ],
+    "total": 1
+}
+```
+
+
+### GET /supplies/{supply_id}
+
+`TOKEN REQUIRED`
+
+Получить инфо о поставке
+
+#### Параметры
+
+`EMPTY`
+
+#### Ответ
+
+`JSON / 200`
+
+```json
+{
+    "id": 1,
+    "value": 100.0,
+    "product_id": 1,
+    "warehouse_id": 1,
+    "branch_id": 1
+}
+```
+
