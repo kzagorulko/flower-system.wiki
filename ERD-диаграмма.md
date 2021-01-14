@@ -1,4 +1,4 @@
-![erd](https://user-images.githubusercontent.com/31614542/97800676-3659a600-1c48-11eb-986b-b6467be4685b.png)
+![erd](https://user-images.githubusercontent.com/30318463/104581924-4f32fe80-5670-11eb-96af-f415003282c7.png)
 
 
 ## Пояснения TODO
